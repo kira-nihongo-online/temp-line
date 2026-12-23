@@ -529,7 +529,24 @@ function showCategory() {
 
             const item = document.createElement("div");
             item.className = "template-card";
-            item.textContent = name;
+
+            const categoryName = document.createElement("span");
+            categoryName.textContent = name;
+
+            const actions = document.createElement("div");
+            actions.className = "template-actions";
+
+            const editButton = document.createElement("button");
+            editButton.className = "template-action-button";
+            editButton.textContent = "編集";
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "template-action-button";
+            deleteButton.textContent = "削除";
+
+            actions.append(editButton, deleteButton);
+
+            item.append(categoryName, actions);
 
             if (categoryList.querySelector(".empty")) {
                 categoryList.innerHTML = "";
