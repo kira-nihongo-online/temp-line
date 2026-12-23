@@ -493,6 +493,55 @@ function saveTemplates(templates) {
 }
 
 /************************************************
+ * カテゴリーデータ管理
+ ************************************************/
+
+const CATEGORY_STORAGE_KEY = "TEMP_LINE_CATEGORIES";
+
+function getCategories() {
+
+    try {
+
+        const data = localStorage.getItem(CATEGORY_STORAGE_KEY);
+
+        if (!data) return [];
+
+        const categories = JSON.parse(data);
+
+        return Array.isArray(categories) ? categories : [];
+
+    } catch (error) {
+
+        console.error("カテゴリー取得エラー:", error);
+
+        return [];
+
+    }
+
+}
+
+function saveCategories(categories) {
+
+    try {
+
+        localStorage.setItem(
+            CATEGORY_STORAGE_KEY,
+            JSON.stringify(categories)
+        );
+
+        return true;
+
+    } catch (error) {
+
+        console.error("カテゴリー保存エラー:", error);
+
+        return false;
+
+    }
+
+}
+
+/************************************************
  * カテゴリー管理画面
  ************************************************/
 
