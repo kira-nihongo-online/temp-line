@@ -573,63 +573,29 @@ function showCategory() {
 
         <h3>カテゴリー一覧</h3>
 
-        <div id="categoryList">
-            <div class="empty">
-                カテゴリーはまだ登録されていません。
-            </div>
-        </div>
+        <div id="categoryList"></div>
     `;
 
-    document.getElementById("addCategoryButton")
-        .addEventListener("click", () => {
+    const input = document.getElementById("newCategory");
+    const status = document.getElementById("categoryStatus");
+    const categoryList = document.getElementById("categoryList");
 
-            const input = document.getElementById("newCategory");
-            const name = input.value.trim();
-            const status = document.getElementById("categoryStatus");
-            const categoryList = document.getElementById("categoryList");
+    // 一覧表示
+    function renderCategories(categories) {
 
-            if (!name) {
-                status.textContent = "カテゴリー名を入力してください。";
-                return;
-            }
+        categoryList.innerHTML = "";
 
-            // 保存済みカテゴリーを取得
-            let categories = getCategories();
+        if (categories.length === 0) {
+            categoryList.innerHTML = `
+                <div class="empty">
+                    カテゴリーはまだ登録されていません。
+                </div>
+            `;
+            return;
+        }
 
-            // 現在画面に表示されているカテゴリーも取り込む
-            const displayedCategories = categoryList.querySelectorAll(
-                ".category-item span"
-            );
+        categories.forEach(name => {
 
-            displayedCategories.forEach(item => {
-                const displayedName = item.textContent.trim();
-
-                if (
-                    displayedName &&
-                    !categories.includes(displayedName)
-                ) {
-                    categories.push(displayedName);
-                }
-            });
-
-            // 同じ名前のカテゴリーは登録しない
-            if (categories.includes(name)) {
-                status.textContent = "このカテゴリーは既に登録されています。";
-                return;
-            }
-
-            // 新しいカテゴリーを追加
-            categories.push(name);
-
-            // カテゴリーを保存
-            const saved = saveCategories(categories);
-
-            if (!saved) {
-                status.textContent = "カテゴリーを保存できませんでした。";
-                return;
-            }
-
-            // 画面にカテゴリーを追加
             const item = document.createElement("div");
             item.className = "category-item";
 
@@ -648,14 +614,44 @@ function showCategory() {
             deleteButton.textContent = "削除";
 
             actions.append(editButton, deleteButton);
-
             item.append(categoryName, actions);
 
-            if (categoryList.querySelector(".empty")) {
-                categoryList.innerHTML = "";
+            categoryList.appendChild(item);
+
+        });
+    }
+
+    // 保存済みカテゴリーを表示
+    renderCategories(getCategories());
+
+    // 登録処理
+    document.getElementById("addCategoryButton")
+        .addEventListener("click", () => {
+
+            const name = input.value.trim();
+
+            if (!name) {
+                status.textContent = "カテゴリー名を入力してください。";
+                return;
             }
 
-            categoryList.appendChild(item);
+            const categories = getCategories();
+
+            if (categories.includes(name)) {
+                status.textContent = "このカテゴリーは既に登録されています。";
+                return;
+            }
+
+            categories.push(name);
+
+            const saved = saveCategories(categories);
+
+            if (!saved) {
+                status.textContent = "カテゴリーを保存できませんでした。";
+                return;
+            }
+
+            renderCategories(categories);
 
             input.value = "";
             status.textContent = "カテゴリーを登録・保存しました。";
@@ -663,7 +659,6 @@ function showCategory() {
         });
 
 }
-
 /************************************************
  * ホーム画面
  ************************************************/
