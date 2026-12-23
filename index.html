@@ -593,6 +593,43 @@ function showCategory() {
                 return;
             }
 
+            // 保存済みカテゴリーを取得
+            let categories = getCategories();
+
+            // 現在画面に表示されているカテゴリーも取り込む
+            const displayedCategories = categoryList.querySelectorAll(
+                ".category-item span"
+            );
+
+            displayedCategories.forEach(item => {
+                const displayedName = item.textContent.trim();
+
+                if (
+                    displayedName &&
+                    !categories.includes(displayedName)
+                ) {
+                    categories.push(displayedName);
+                }
+            });
+
+            // 同じ名前のカテゴリーは登録しない
+            if (categories.includes(name)) {
+                status.textContent = "このカテゴリーは既に登録されています。";
+                return;
+            }
+
+            // 新しいカテゴリーを追加
+            categories.push(name);
+
+            // カテゴリーを保存
+            const saved = saveCategories(categories);
+
+            if (!saved) {
+                status.textContent = "カテゴリーを保存できませんでした。";
+                return;
+            }
+
+            // 画面にカテゴリーを追加
             const item = document.createElement("div");
             item.className = "category-item";
 
@@ -621,7 +658,7 @@ function showCategory() {
             categoryList.appendChild(item);
 
             input.value = "";
-            status.textContent = "カテゴリーを追加しました。";
+            status.textContent = "カテゴリーを登録・保存しました。";
 
         });
 
