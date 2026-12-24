@@ -777,45 +777,64 @@ function showCategory() {
                 return;
             }
 
+            
+            // カテゴリー名を変更
             categories[index] = name;
 
-            const saved = saveCategories(categories);
+            // 既存の定型文データを取得
+            const templates = getTemplates();
 
-            if (!saved) {
-                status.textContent = "カテゴリーを保存できませんでした。";
+            // 変更前のデータを保持
+            const originalTemplates = getTemplates();
+
+            // 該当する定型文のカテゴリー名を一括変更
+            const updatedTemplates = templates.map(template => {
+
+                if (template.category === editingCategory) {
+
+                    return {
+                        ...template,
+                        category: name
+                    };
+
+                }
+
+                return template;
+
+            });
+
+            // 定型文データを先に保存
+            const templatesSaved = saveTemplates(updatedTemplates);
+
+            if (!templatesSaved) {
+                status.textContent = "定型文を保存できませんでした。";
                 return;
             }
 
+            // カテゴリーデータを保存
+            const saved = saveCategories(categories);
+
+            if (!saved) {
+
+                // カテゴリー保存に失敗した場合は定型文を元に戻す
+                saveTemplates(originalTemplates);
+
+                status.textContent = "カテゴリーを保存できませんでした。";
+                return;
+
+            }
+
+            // 一覧を更新
             renderCategories(categories);
 
             editingCategory = null;
             input.value = "";
             addButton.textContent = "登録";
 
-            status.textContent = "カテゴリーを更新・保存しました。";
+            status.textContent =
+                "カテゴリーと関連する定型文を更新・保存しました。";
 
             return;
-        }
-
-        // 新規登録処理
-        if (categories.includes(name)) {
-            status.textContent = "このカテゴリーは既に登録されています。";
-            return;
-        }
-
-        categories.push(name);
-
-        const saved = saveCategories(categories);
-
-        if (!saved) {
-            status.textContent = "カテゴリーを保存できませんでした。";
-            return;
-        }
-
-        renderCategories(categories);
-
-        input.value = "";
-        status.textContent = "カテゴリーを登録・保存しました。";
 
     });
 
