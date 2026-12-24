@@ -881,6 +881,21 @@ function showRegister(template = null) {
 
     }
 
+    // カテゴリー登録画面への移動項目
+    const addCategoryOption = document.createElement("option");
+    addCategoryOption.value = "__add_category__";
+    addCategoryOption.textContent = "＋ カテゴリーを登録する";
+    categorySelect.appendChild(addCategoryOption);
+
+    // カテゴリー選択時の処理
+    categorySelect.addEventListener("change", () => {
+
+        if (categorySelect.value === "__add_category__") {
+            showPage("category");
+        }
+
+    });
+
     // 編集対象の内容をフォームに表示
     if (template) {
 
