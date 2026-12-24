@@ -364,6 +364,26 @@ footer {
     gap: 8px;
 }
 
+/* TOPへ戻るボタン */
+#backToTopButton {
+    display: none;
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    z-index: 1000;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 6px;
+    background: #263746;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#backToTopButton:hover {
+    background: #3b5266;
+}
+
 </style>
 </head>
 
@@ -422,6 +442,14 @@ footer {
 <footer>
     TEMP-LINE © 2026
 </footer>
+
+<button
+    type="button"
+    id="backToTopButton"
+    aria-label="ページの一番上へ戻る"
+>
+    ↑ TOP
+</button>
 
 <script>
 
@@ -1391,6 +1419,33 @@ menuItems.forEach(item => {
 
         showPage(item.dataset.page);
 
+    });
+
+});
+
+/************************************************
+ * TOPへ戻るボタン
+ ************************************************/
+
+const backToTopButton = document.getElementById("backToTopButton");
+
+// スクロール位置によってボタンを表示・非表示
+window.addEventListener("scroll", () => {
+
+    if (window.scrollY > 300) {
+        backToTopButton.style.display = "block";
+    } else {
+        backToTopButton.style.display = "none";
+    }
+
+});
+
+// ボタンを押したら一番上へ戻る
+backToTopButton.addEventListener("click", () => {
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
     });
 
 });
