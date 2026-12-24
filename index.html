@@ -544,6 +544,7 @@ function saveCategories(categories) {
 /************************************************
  * カテゴリー管理画面
  ************************************************/
+
 function showCategory() {
 
     workspace.innerHTML = `
@@ -629,6 +630,47 @@ function showCategory() {
             const deleteButton = document.createElement("button");
             deleteButton.className = "template-action-button";
             deleteButton.textContent = "削除";
+
+            // 削除ボタンの処理
+            deleteButton.addEventListener("click", () => {
+
+                const confirmed = confirm(
+                    `カテゴリー「${name}」を削除しますか？`
+                );
+
+                if (!confirmed) {
+                    return;
+                }
+
+                // カテゴリーデータを取得
+                const categories = getCategories();
+
+                // 選択したカテゴリーだけを削除
+                const updatedCategories = categories.filter(
+                    category => category !== name
+                );
+
+                // カテゴリーを保存
+                const saved = saveCategories(updatedCategories);
+
+                if (!saved) {
+                    status.textContent = "カテゴリーを保存できませんでした。";
+                    return;
+                }
+
+                // 削除したカテゴリーを編集中だった場合
+                if (editingCategory === name) {
+                    editingCategory = null;
+                    input.value = "";
+                    addButton.textContent = "登録";
+                }
+
+                // 一覧を更新
+                renderCategories(updatedCategories);
+
+                status.textContent = `カテゴリー「${name}」を削除しました。`;
+
+            });
 
             actions.append(editButton, deleteButton);
             item.append(categoryName, actions);
