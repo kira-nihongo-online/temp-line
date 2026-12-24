@@ -998,54 +998,7 @@ function showRegister(template = null) {
     addCategoryOption.textContent = "＋ カテゴリーを登録する";
     categorySelect.appendChild(addCategoryOption);
 
-　　// 並べ替えた順番を保存
-　　list.addEventListener("drop", event => {
-　　    event.preventDefault();
-
-　　    const orderedIds = Array.from(
-　　        list.querySelectorAll(".template-card")
-　　    ).map(card => card.dataset.templateId);
-
-　　    const orderedIdSet = new Set(orderedIds);
-　　    let index = 0;
-
-　　    templates = templates.map(template => {
-　　        if (orderedIdSet.has(template.id)) {
-　　            const id = orderedIds[index++];
-
-　　            return templates.find(item => item.id === id);
-　　        }
-
-　　        return template;
-　　    });
-
-　　    const saved = saveTemplates(templates);
-
-　　    if (!saved) {
-　　        alert("並べ替えた順番を保存できませんでした。");
-　　        showList();
-　　        return;
-　　    }
-
-　　    const selectedCategory = categorySelect.value;
-　　    const selectedTitle = titleSelect.value;
-
-　　    let filteredTemplates = templates;
-
-　　    if (selectedCategory !== "") {
-　　        filteredTemplates = filteredTemplates.filter(
-　　            template => template.category === selectedCategory
-　　        );
-　　    }
-
-　　    if (selectedTitle !== "") {
-　　        filteredTemplates = filteredTemplates.filter(
-　　            template => template.id === selectedTitle
-　　        );
-　　    }
-
-　　    renderTemplates(filteredTemplates);
-　　});
+　　
 
     // カテゴリー選択時の処理
     categorySelect.addEventListener("change", () => {
