@@ -1167,13 +1167,184 @@ function showList() {
  * バックアップ画面
  ************************************************/
 
+
 function showBackup() {
 
     workspace.innerHTML = `
         <h3>バックアップ</h3>
+
+        <div class="form-group">
+            <p>登録済みの定型文とカテゴリーをJSONファイルに保存します。</p>
+
+            <button
+                type="button"
+                class="form-button save-button"
+                id="backupExportButton"
+            >
+                バックアップ保存
+            </button>
+        </div>
+
+        <div class="form-group">
+            <p>保存したJSONファイルからデータを復元します。</p>
+
+            <input
+                type="file"
+                id="backupImportFile"
+                accept=".json,application/json"
+            >
+
+            <button
+                type="button"
+                class="form-button save-button"
+                id="backupImportButton"
+            >
+                データ復元
+            </button>
+        </div>
+
+        <p id="backupStatus" class="form-status"></p>
     `;
 
+    const exportButton = document.getElementById("backupExportButton");
+    const importButton = document.getElementById("backupImportButton");
+    const importFile = document.getElementById("backupImportFile");
+    const status = document.getElementById("backupStatus");
+
+    // バックアップ保存
+    exportButton.addEventListener("click", () => {
+
+        const backupData = {
+            app: "TEMP-LINE",
+            formatVersion: 1,
+            exportedAt: new Date().toISOString(),
+            templates: getTemplates(),
+            categories: getCategories()
+        };
+
+        const json = JSON.stringify(backupData, null, 2);
+
+        const blob = new Blob(
+            [json],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download =
+            `TEMP-LINE-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+
+        link.click();
+
+        URL.revokeObjectURL(url);
+
+        status.textContent = "バックアップを保存しました。";
+
+    });
+
+    // データ復元
+    importButton.addEventListener("click", async () => {
+
+        const file = importFile.files[0];
+
+        if (!file) {
+            status.textContent = "バックアップファイルを選択してください。";
+            return;
+        }
+
+        try {
+
+            const text = await file.text();
+            const backupData = JSON.parse(text);
+
+            // ファイル形式の確認
+            if (
+                backupData.app !== "TEMP-LINE" ||
+                backupData.formatVersion !== 1 ||
+                !Array.isArray(backupData.templates) ||
+                !Array.isArray(backupData.categories)
+            ) {
+                status.textContent = "正しいバックアップファイルではありません。";
+                return;
+            }
+
+            // データ内容の確認
+            const validTemplates = backupData.templates.every(item =>
+                item &&
+                typeof item === "object" &&
+                typeof item.id === "string" &&
+                typeof item.category === "string" &&
+                typeof item.title === "string"
+            );
+
+            const validCategories = backupData.categories.every(
+                category => typeof category === "string"
+            );
+
+            if (!validTemplates || !validCategories) {
+                status.textContent = "バックアップデータの内容が正しくありません。";
+                return;
+            }
+
+            // 上書き確認
+            const confirmed = confirm(
+                "現在の定型文とカテゴリーをバックアップデータで上書きします。\nよろしいですか？"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            // 現在のデータを一時退避
+            const oldTemplates = localStorage.getItem(STORAGE_KEY);
+            const oldCategories = localStorage.getItem(CATEGORY_STORAGE_KEY);
+
+            try {
+
+                // データを復元
+                localStorage.setItem(
+                    STORAGE_KEY,
+                    JSON.stringify(backupData.templates)
+                );
+
+                localStorage.setItem(
+                    CATEGORY_STORAGE_KEY,
+                    JSON.stringify(backupData.categories)
+                );
+
+                status.textContent = "データを復元しました。";
+
+            } catch (error) {
+
+                // 復元に失敗した場合は元のデータに戻す
+                if (oldTemplates === null) {
+                    localStorage.removeItem(STORAGE_KEY);
+                } else {
+                    localStorage.setItem(STORAGE_KEY, oldTemplates);
+                }
+
+                if (oldCategories === null) {
+                    localStorage.removeItem(CATEGORY_STORAGE_KEY);
+                } else {
+                    localStorage.setItem(CATEGORY_STORAGE_KEY, oldCategories);
+                }
+
+                status.textContent = "復元に失敗しました。元のデータを維持しました。";
+
+            }
+
+        } catch (error) {
+
+            status.textContent = "ファイルを読み込めませんでした。";
+
+        }
+
+    });
+
 }
+
 
 /************************************************
  * ページ切り替え
