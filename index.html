@@ -247,6 +247,48 @@ main {
     margin-bottom: 15px;
 }
 
+/* 定型文カードの折りたたみ */
+.template-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.template-card-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.template-card-heading h4 {
+    margin: 0;
+}
+
+.template-card-heading .template-category {
+    margin-bottom: 0;
+}
+
+.template-toggle-button {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #333333;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.template-toggle-button:hover {
+    background: #f5f5f5;
+}
+
+.template-card-content[hidden] {
+    display: none;
+}
+
 .template-card h4 {
     margin: 0 0 10px;
     font-size: 17px;
@@ -1082,14 +1124,35 @@ function showList() {
         thMessage.className = "template-message";
         thMessage.textContent = template.thai || "（未入力）";
 
-        card.append(
-            title,
-            category,
+        const toggleButton = document.createElement("button");
+        toggleButton.className = "template-action-button";
+        toggleButton.textContent = "＋ 展開";
+
+        const detail = document.createElement("div");
+        detail.style.display = "none";
+
+        detail.append(
             jpLabel,
             jpMessage,
             thLabel,
             thMessage
         );
+
+        toggleButton.addEventListener("click", () => {
+            const isHidden = detail.style.display === "none";
+
+            detail.style.display = isHidden ? "block" : "none";
+            toggleButton.textContent = isHidden ? "－ 折りたたむ" : "＋ 展開";
+        });
+
+        card.append(
+            title,
+            category,
+            toggleButton,
+            detail
+        );
+
+        
 
         // 操作ボタン
         const actions = document.createElement("div");
@@ -1172,15 +1235,7 @@ function showList() {
         );
 
 
-        card.append(
-            title,
-            category,
-            jpLabel,
-            jpMessage,
-            thLabel,
-            thMessage,
-            actions
-        );
+        detail.append(actions);
 
         list.appendChild(card);
 
