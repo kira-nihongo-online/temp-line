@@ -245,6 +245,7 @@ main {
     border-radius: 7px;
     padding: 18px;
     margin-bottom: 15px;
+    cursor: grab;
 }
 
 /* 定型文カードの折りたたみ */
@@ -782,7 +783,7 @@ function showCategory() {
             categories[index] = name;
 
             // 既存の定型文データを取得
-            const templates = getTemplates();
+            let templates = getTemplates();
 
             // 変更前のデータを保持
             const originalTemplates = getTemplates();
@@ -996,6 +997,55 @@ function showRegister(template = null) {
     addCategoryOption.value = "__add_category__";
     addCategoryOption.textContent = "＋ カテゴリーを登録する";
     categorySelect.appendChild(addCategoryOption);
+
+　　// 並べ替えた順番を保存
+　　list.addEventListener("drop", event => {
+　　    event.preventDefault();
+
+　　    const orderedIds = Array.from(
+　　        list.querySelectorAll(".template-card")
+　　    ).map(card => card.dataset.templateId);
+
+　　    const orderedIdSet = new Set(orderedIds);
+　　    let index = 0;
+
+　　    templates = templates.map(template => {
+　　        if (orderedIdSet.has(template.id)) {
+　　            const id = orderedIds[index++];
+
+　　            return templates.find(item => item.id === id);
+　　        }
+
+　　        return template;
+　　    });
+
+　　    const saved = saveTemplates(templates);
+
+　　    if (!saved) {
+　　        alert("並べ替えた順番を保存できませんでした。");
+　　        showList();
+　　        return;
+　　    }
+
+　　    const selectedCategory = categorySelect.value;
+　　    const selectedTitle = titleSelect.value;
+
+　　    let filteredTemplates = templates;
+
+　　    if (selectedCategory !== "") {
+　　        filteredTemplates = filteredTemplates.filter(
+　　            template => template.category === selectedCategory
+　　        );
+　　    }
+
+　　    if (selectedTitle !== "") {
+　　        filteredTemplates = filteredTemplates.filter(
+　　            template => template.id === selectedTitle
+　　        );
+　　    }
+
+　　    renderTemplates(filteredTemplates);
+　　});
 
     // カテゴリー選択時の処理
     categorySelect.addEventListener("change", () => {
@@ -1278,7 +1328,8 @@ function showList() {
 
             const card = document.createElement("div");
 
-            card.className = "template-card";
+            card.draggable = true;
+            card.dataset.templateId = template.id;
 
             const title = document.createElement("h4");
             title.textContent = template.title;
@@ -1340,6 +1391,37 @@ function showList() {
                 toggleButton,
                 detail
             );
+
+            // ドラッグ開始
+            card.addEventListener("dragstart", event => {
+                event.dataTransfer.setData("text/plain", template.id);
+                event.dataTransfer.effectAllowed = "move";
+                card.classList.add("dragging");
+            });
+
+            // ドラッグ終了
+            card.addEventListener("dragend", () => {
+                card.classList.remove("dragging");
+            });
+
+            // ドラッグ中の移動先判定
+            card.addEventListener("dragover", event => {
+                event.preventDefault();
+
+                const draggingCard = list.querySelector(".dragging");
+
+                if (!draggingCard || draggingCard === card) {
+                    return;
+                }
+
+                const rect = card.getBoundingClientRect();
+                const insertAfter = event.clientY > rect.top + rect.height / 2;
+
+                list.insertBefore(
+                    draggingCard,
+                    insertAfter ? card.nextSibling : card
+                );
+            });
 
 
             // 操作ボタン
