@@ -1123,7 +1123,7 @@ function showRegister(template = null) {
 
 function showList() {
 
-    const templates = getTemplates();
+    let templates = getTemplates();
     const categories = getCategories();
 
     workspace.innerHTML = `
@@ -1281,6 +1281,7 @@ function showList() {
 
             const card = document.createElement("div");
 
+            card.className = "template-card";
             card.draggable = true;
             card.dataset.templateId = template.id;
 
@@ -1352,9 +1353,61 @@ function showList() {
                 card.classList.add("dragging");
             });
 
-            // ドラッグ終了
+            // ドラッグ終了・並べ替え順の保存
             card.addEventListener("dragend", () => {
+
                 card.classList.remove("dragging");
+
+                // 画面上のカードの順番を取得
+                const orderedIds = Array.from(
+                    list.querySelectorAll(".template-card")
+                ).map(card => card.dataset.templateId);
+
+                // 表示中の定型文ID
+                const visibleIds = new Set(orderedIds);
+
+                // 元データ内で表示中の定型文がある位置を取得
+                const positions = [];
+
+                templates.forEach((template, index) => {
+                    if (visibleIds.has(template.id)) {
+                        positions.push(index);
+                    }
+                });
+
+                // 対象数が一致しない場合は保存しない
+                if (positions.length !== orderedIds.length) {
+                    return;
+                }
+
+                // IDから定型文データを取得
+                const templateMap = new Map(
+                    templates.map(template => [template.id, template])
+                );
+
+                const reorderedTemplates = orderedIds.map(
+                    id => templateMap.get(id)
+                );
+
+                // 元データの該当位置だけ並べ替える
+                const updatedTemplates = [...templates];
+
+                positions.forEach((position, index) => {
+                    updatedTemplates[position] = reorderedTemplates[index];
+                });
+
+                // 並べ替えた順番を保存
+                const saved = saveTemplates(updatedTemplates);
+
+                if (!saved) {
+                    alert("並べ替えた順番を保存できませんでした。");
+                    renderTemplates(filteredTemplates);
+                    return;
+                }
+
+                // 保存後のデータを更新
+                templates = updatedTemplates;
+
             });
 
             // ドラッグ中の移動先判定
