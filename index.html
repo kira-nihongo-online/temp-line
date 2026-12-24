@@ -544,7 +544,6 @@ function saveCategories(categories) {
 /************************************************
  * カテゴリー管理画面
  ************************************************/
-
 function showCategory() {
 
     workspace.innerHTML = `
@@ -579,6 +578,10 @@ function showCategory() {
     const input = document.getElementById("newCategory");
     const status = document.getElementById("categoryStatus");
     const categoryList = document.getElementById("categoryList");
+    const addButton = document.getElementById("addCategoryButton");
+
+    // 編集中のカテゴリー名
+    let editingCategory = null;
 
     // 一覧表示
     function renderCategories(categories) {
@@ -609,6 +612,20 @@ function showCategory() {
             editButton.className = "template-action-button";
             editButton.textContent = "編集";
 
+            // 編集ボタンの処理
+            editButton.addEventListener("click", () => {
+
+                editingCategory = name;
+
+                input.value = name;
+                addButton.textContent = "更新";
+
+                status.textContent = "カテゴリー名を変更してください。";
+
+                input.focus();
+
+            });
+
             const deleteButton = document.createElement("button");
             deleteButton.className = "template-action-button";
             deleteButton.textContent = "削除";
@@ -624,25 +641,34 @@ function showCategory() {
     // 保存済みカテゴリーを表示
     renderCategories(getCategories());
 
-    // 登録処理
-    document.getElementById("addCategoryButton")
-        .addEventListener("click", () => {
+    // 登録・更新処理
+    addButton.addEventListener("click", () => {
 
-            const name = input.value.trim();
+        const name = input.value.trim();
 
-            if (!name) {
-                status.textContent = "カテゴリー名を入力してください。";
-                return;
-            }
+        if (!name) {
+            status.textContent = "カテゴリー名を入力してください。";
+            return;
+        }
 
-            const categories = getCategories();
+        const categories = getCategories();
 
-            if (categories.includes(name)) {
+        // 編集処理
+        if (editingCategory !== null) {
+
+            if (categories.includes(name) && name !== editingCategory) {
                 status.textContent = "このカテゴリーは既に登録されています。";
                 return;
             }
 
-            categories.push(name);
+            const index = categories.indexOf(editingCategory);
+
+            if (index === -1) {
+                status.textContent = "編集対象のカテゴリーが見つかりません。";
+                return;
+            }
+
+            categories[index] = name;
 
             const saved = saveCategories(categories);
 
@@ -653,12 +679,39 @@ function showCategory() {
 
             renderCategories(categories);
 
+            editingCategory = null;
             input.value = "";
-            status.textContent = "カテゴリーを登録・保存しました。";
+            addButton.textContent = "登録";
 
-        });
+            status.textContent = "カテゴリーを更新・保存しました。";
+
+            return;
+        }
+
+        // 新規登録処理
+        if (categories.includes(name)) {
+            status.textContent = "このカテゴリーは既に登録されています。";
+            return;
+        }
+
+        categories.push(name);
+
+        const saved = saveCategories(categories);
+
+        if (!saved) {
+            status.textContent = "カテゴリーを保存できませんでした。";
+            return;
+        }
+
+        renderCategories(categories);
+
+        input.value = "";
+        status.textContent = "カテゴリーを登録・保存しました。";
+
+    });
 
 }
+
 /************************************************
  * ホーム画面
  ************************************************/
