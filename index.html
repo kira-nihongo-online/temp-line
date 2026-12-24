@@ -1070,176 +1070,420 @@ function showRegister(template = null) {
  * 定型文一覧
  ************************************************/
 
+
+/************************************************
+ * 定型文一覧
+ ************************************************/
+
 function showList() {
 
     const templates = getTemplates();
+    const categories = getCategories();
 
     workspace.innerHTML = `
         <h3>定型文一覧</h3>
 
+        <div style="
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        ">
+
+            <div>
+                <label
+                    for="filterCategory"
+                    style="
+                        display: block;
+                        margin-bottom: 8px;
+                        font-size: 14px;
+                        font-weight: bold;
+                    "
+                >
+                    カテゴリー
+                </label>
+
+                <select
+                    id="filterCategory"
+                    style="
+                        width: 100%;
+                        padding: 10px;
+                        border: 1px solid #ccd3dc;
+                        border-radius: 5px;
+                        background: white;
+                        font-size: 14px;
+                    "
+                >
+                    <option value="">すべてのカテゴリー</option>
+                </select>
+            </div>
+
+            <div>
+                <label
+                    for="filterTitle"
+                    style="
+                        display: block;
+                        margin-bottom: 8px;
+                        font-size: 14px;
+                        font-weight: bold;
+                    "
+                >
+                    タイトル
+                </label>
+
+                <select
+                    id="filterTitle"
+                    disabled
+                    style="
+                        width: 100%;
+                        padding: 10px;
+                        border: 1px solid #ccd3dc;
+                        border-radius: 5px;
+                        background: white;
+                        font-size: 14px;
+                    "
+                >
+                    <option value="">カテゴリーを選択してください</option>
+                </select>
+            </div>
+
+        </div>
+
         <div id="templateList"></div>
     `;
 
-    const list = document.getElementById("templateList");
+    const categorySelect =
+        document.getElementById("filterCategory");
 
-    if (templates.length === 0) {
+    const titleSelect =
+        document.getElementById("filterTitle");
 
-        list.innerHTML = `
-            <div class="empty">
-                <p>登録された定型文はありません。</p>
-                <p>「新規登録」から定型文を登録してください。</p>
-            </div>
-        `;
+    const list =
+        document.getElementById("templateList");
 
-        return;
+
+    // カテゴリー選択肢を設定
+    categories.forEach(name => {
+
+        const option = document.createElement("option");
+
+        option.value = name;
+        option.textContent = name;
+
+        categorySelect.appendChild(option);
+
+    });
+
+
+    // タイトル選択肢を更新
+    function updateTitleOptions(categoryName) {
+
+        titleSelect.innerHTML = "";
+
+        const placeholder = document.createElement("option");
+
+        placeholder.value = "";
+        placeholder.textContent = "すべてのタイトル";
+
+        titleSelect.appendChild(placeholder);
+
+        const filteredTemplates = templates.filter(
+            template => template.category === categoryName
+        );
+
+        filteredTemplates.forEach(template => {
+
+            const option = document.createElement("option");
+
+            option.value = template.id;
+            option.textContent = template.title;
+
+            titleSelect.appendChild(option);
+
+        });
+
+        titleSelect.disabled = filteredTemplates.length === 0;
+
+        if (filteredTemplates.length === 0) {
+
+            titleSelect.options[0].textContent =
+                "該当するタイトルはありません";
+
+        }
 
     }
 
-    templates.forEach((template, index) => {
 
-        const card = document.createElement("div");
+    // 定型文一覧を表示
+    function renderTemplates(filteredTemplates) {
 
-        card.className = "template-card";
+        list.innerHTML = "";
 
-        const title = document.createElement("h4");
-        title.textContent = template.title;
+        if (filteredTemplates.length === 0) {
 
-        const category = document.createElement("span");
-        category.className = "template-category";
-        category.textContent = template.category;
+            list.innerHTML = `
+                <div class="empty">
+                    <p>該当する定型文はありません。</p>
+                </div>
+            `;
 
-        const jpLabel = document.createElement("div");
-        jpLabel.className = "template-language";
-        jpLabel.textContent = "日本語";
+            return;
 
-        const jpMessage = document.createElement("div");
-        jpMessage.className = "template-message";
-        jpMessage.textContent = template.japanese || "（未入力）";
+        }
 
-        const thLabel = document.createElement("div");
-        thLabel.className = "template-language";
-        thLabel.textContent = "タイ語";
+        filteredTemplates.forEach(template => {
 
-        const thMessage = document.createElement("div");
-        thMessage.className = "template-message";
-        thMessage.textContent = template.thai || "（未入力）";
+            const card = document.createElement("div");
 
-        const toggleButton = document.createElement("button");
-        toggleButton.className = "template-action-button";
-        toggleButton.textContent = "＋ 展開";
+            card.className = "template-card";
 
-        const detail = document.createElement("div");
-        detail.style.display = "none";
+            const title = document.createElement("h4");
+            title.textContent = template.title;
 
-        detail.append(
-            jpLabel,
-            jpMessage,
-            thLabel,
-            thMessage
-        );
+            const category = document.createElement("span");
+            category.className = "template-category";
+            category.textContent = template.category;
 
-        toggleButton.addEventListener("click", () => {
-            const isHidden = detail.style.display === "none";
+            const jpLabel = document.createElement("div");
+            jpLabel.className = "template-language";
+            jpLabel.textContent = "日本語";
 
-            detail.style.display = isHidden ? "block" : "none";
-            toggleButton.textContent = isHidden ? "－ 折りたたむ" : "＋ 展開";
-        });
+            const jpMessage = document.createElement("div");
+            jpMessage.className = "template-message";
+            jpMessage.textContent = template.japanese || "（未入力）";
 
-        card.append(
-            title,
-            category,
-            toggleButton,
-            detail
-        );
+            const thLabel = document.createElement("div");
+            thLabel.className = "template-language";
+            thLabel.textContent = "タイ語";
 
-        
+            const thMessage = document.createElement("div");
+            thMessage.className = "template-message";
+            thMessage.textContent = template.thai || "（未入力）";
 
-        // 操作ボタン
-        const actions = document.createElement("div");
-        actions.className = "template-actions";
 
-        const editButton = document.createElement("button");
-        editButton.className = "template-action-button";
-        editButton.textContent = "編集";
+            // 展開ボタン
+            const toggleButton = document.createElement("button");
 
-        // 編集ボタンの処理
-        editButton.addEventListener("click", () => {
-            showPage("register", template);
-        });
+            toggleButton.className = "template-action-button";
+            toggleButton.textContent = "＋ 展開";
 
-        const deleteButton = document.createElement("button");
-        deleteButton.className = "template-action-button";
-        deleteButton.textContent = "削除";
+            const detail = document.createElement("div");
 
-        // 削除ボタンの処理
-        deleteButton.addEventListener("click", () => {
-            const confirmed = confirm("この定型文を削除しますか？");
+            detail.style.display = "none";
 
-            if (!confirmed) {
-                return;
-            }
-
-            // 登録データを取得
-            const templates = getTemplates();
-
-            // 選択した定型文だけを削除
-            const updatedTemplates = templates.filter(
-                item => item.id !== template.id
+            detail.append(
+                jpLabel,
+                jpMessage,
+                thLabel,
+                thMessage
             );
 
-            // 既存の保存関数で保存
-            saveTemplates(updatedTemplates);
+            toggleButton.addEventListener("click", () => {
 
-            // 一覧を再表示
-            showList();
+                const isHidden = detail.style.display === "none";
+
+                detail.style.display = isHidden ? "block" : "none";
+
+                toggleButton.textContent = isHidden
+                    ? "－ 折りたたむ"
+                    : "＋ 展開";
+
+            });
+
+
+            card.append(
+                title,
+                category,
+                toggleButton,
+                detail
+            );
+
+
+            // 操作ボタン
+            const actions = document.createElement("div");
+
+            actions.className = "template-actions";
+
+
+            const editButton = document.createElement("button");
+
+            editButton.className = "template-action-button";
+            editButton.textContent = "編集";
+
+            editButton.addEventListener("click", () => {
+
+                showPage("register", template);
+
+            });
+
+
+            const deleteButton = document.createElement("button");
+
+            deleteButton.className = "template-action-button";
+            deleteButton.textContent = "削除";
+
+            deleteButton.addEventListener("click", () => {
+
+                const confirmed = confirm(
+                    "この定型文を削除しますか？"
+                );
+
+                if (!confirmed) {
+                    return;
+                }
+
+                const currentTemplates = getTemplates();
+
+                const updatedTemplates = currentTemplates.filter(
+                    item => item.id !== template.id
+                );
+
+                saveTemplates(updatedTemplates);
+
+                showList();
+
+            });
+
+
+            const jpCopyButton = document.createElement("button");
+
+            jpCopyButton.className =
+                "template-action-button copy-button";
+
+            jpCopyButton.textContent = "日本語コピー";
+
+            jpCopyButton.addEventListener("click", async () => {
+
+                try {
+
+                    await navigator.clipboard.writeText(
+                        template.japanese || ""
+                    );
+
+                    jpCopyButton.textContent = "コピー完了";
+
+                    setTimeout(() => {
+
+                        jpCopyButton.textContent = "日本語コピー";
+
+                    }, 1500);
+
+                } catch (error) {
+
+                    alert("コピーできませんでした。");
+
+                }
+
+            });
+
+
+            const thCopyButton = document.createElement("button");
+
+            thCopyButton.className =
+                "template-action-button copy-button";
+
+            thCopyButton.textContent = "タイ語コピー";
+
+            thCopyButton.addEventListener("click", async () => {
+
+                try {
+
+                    await navigator.clipboard.writeText(
+                        template.thai || ""
+                    );
+
+                    thCopyButton.textContent = "コピー完了";
+
+                    setTimeout(() => {
+
+                        thCopyButton.textContent = "タイ語コピー";
+
+                    }, 1500);
+
+                } catch (error) {
+
+                    alert("コピーできませんでした。");
+
+                }
+
+            });
+
+
+            actions.append(
+                jpCopyButton,
+                thCopyButton,
+                editButton,
+                deleteButton
+            );
+
+            detail.append(actions);
+
+            list.appendChild(card);
+
         });
 
+    }
 
-        const jpCopyButton = document.createElement("button");
-        jpCopyButton.className = "template-action-button copy-button";
-        jpCopyButton.textContent = "日本語コピー";
 
-        jpCopyButton.addEventListener("click", async () => {
-            try {
-                await navigator.clipboard.writeText(template.japanese || "");
-                jpCopyButton.textContent = "コピー完了";
-                setTimeout(() => {
-                    jpCopyButton.textContent = "日本語コピー";
-                }, 1500);
-            } catch (error) {
-                alert("コピーできませんでした。");
-            }
-        });
+    // カテゴリー選択時
+    categorySelect.addEventListener("change", () => {
 
-        const thCopyButton = document.createElement("button");
-        thCopyButton.className = "template-action-button copy-button";
-        thCopyButton.textContent = "タイ語コピー";
+        const selectedCategory = categorySelect.value;
 
-        thCopyButton.addEventListener("click", async () => {
-            try {
-                await navigator.clipboard.writeText(template.thai || "");
-                thCopyButton.textContent = "コピー完了";
-                setTimeout(() => {
-                    thCopyButton.textContent = "タイ語コピー";
-                }, 1500);
-            } catch (error) {
-                alert("コピーできませんでした。");
-            }
-        });
+        titleSelect.innerHTML = "";
 
-        actions.append(
-            jpCopyButton,
-            thCopyButton,
-            editButton,
-            deleteButton
+        if (selectedCategory === "") {
+
+            titleSelect.disabled = true;
+
+            titleSelect.innerHTML = `
+                <option value="">
+                    カテゴリーを選択してください
+                </option>
+            `;
+
+            renderTemplates(templates);
+
+            return;
+
+        }
+
+        updateTitleOptions(selectedCategory);
+
+        const filteredTemplates = templates.filter(
+            template => template.category === selectedCategory
         );
 
-
-        detail.append(actions);
-
-        list.appendChild(card);
+        renderTemplates(filteredTemplates);
 
     });
+
+
+    // タイトル選択時
+    titleSelect.addEventListener("change", () => {
+
+        const selectedCategory = categorySelect.value;
+        const selectedTitle = titleSelect.value;
+
+        let filteredTemplates = templates.filter(
+            template => template.category === selectedCategory
+        );
+
+        if (selectedTitle !== "") {
+
+            filteredTemplates = filteredTemplates.filter(
+                template => template.id === selectedTitle
+            );
+
+        }
+
+        renderTemplates(filteredTemplates);
+
+    });
+
+
+    // 初期表示
+    renderTemplates(templates);
 
 }
 
