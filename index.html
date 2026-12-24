@@ -838,6 +838,28 @@ function showCategory() {
 
                 }
 
+                // 新規カテゴリー登録処理
+                if (categories.includes(name)) {
+                    status.textContent = "このカテゴリーは既に登録されています。";
+                    return;
+                }
+
+                categories.push(name);
+
+                const saved = saveCategories(categories);
+
+                if (!saved) {
+                    status.textContent = "カテゴリーを保存できませんでした。";
+                    return;
+                }
+
+                renderCategories(categories);
+
+                input.value = "";
+
+                status.textContent =
+                    `カテゴリー「${name}」を登録しました。`;
+
             });
 
 }
